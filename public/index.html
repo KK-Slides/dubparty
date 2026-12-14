@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2a0f1d">
+<title>DubParty: group dubbing night</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="host landing">
+<header class="topbar"><a class="brand" href="/">DubParty</a><span class="grow"></span><span id="prefs"></span></header>
+<main id="app">
+  <section class="hero">
+    <div class="marquee-sign"><h1>Group dubbing night</h1><p>Friends voice the characters. Everyone watches the result.</p></div>
+  </section>
+  <div class="two-col">
+    <section class="card"><h2>Host a room</h2>
+      <p>Pick a scene on your laptop or TV. Your friends join from their phones with a 4-letter code.</p>
+      <a class="btn primary big" href="/host">Host a room</a>
+      <div id="mine"></div></section>
+    <section class="card"><h2>Join a room</h2>
+      <label class="field">Room code <input id="code" class="input code" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="4-letter room code"></label>
+      <button class="btn primary big" id="join">Join</button></section>
+  </div>
+  <section class="card"><h3>How it works</h3>
+    <p>The host picks a clip and marks who says what. Each player claims a character and records their lines on their own device, watching the muted clip so they can match the timing. The app mixes everyone's takes over the clip, and the group watches the finished dub together.</p>
+    <p class="hint">Use clips you have the right to use. Everything you upload stays private to your room and is deleted when it expires.</p></section>
+</main>
+<script type="module">
+import { $, store, esc, applyPrefs, mountPrefs } from '/js/common.js';
+applyPrefs(); mountPrefs($('#prefs'));
+const code = $('#code');
+code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z]/g, ''); };
+const go = () => { if (code.value.length === 4) location.href = `/play?room=${code.value}`; else code.focus(); };
+$('#join').onclick = go; code.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+const rooms = Object.keys(localStorage).filter((k) => /^dp_host_[A-Z]{4}$/.test(k)).map((k) => k.slice(8));
+if (rooms.length) $('#mine').innerHTML = `<p class="hint">Rooms you're hosting in this browser:</p>${rooms.map((c) => `<a class="btn small" href="/host?room=${esc(c)}">${esc(c)}</a>`).join(' ')}`;
+</script>
+</body>
+</html>
